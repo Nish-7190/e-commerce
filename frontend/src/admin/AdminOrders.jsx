@@ -1,5 +1,7 @@
-import React, { useEffect, useState, useContext } from 'react';
-import { AuthContext } from '../context/AuthContext';
+import React, { useEffect, useState, useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
+
+const API = process.env.REACT_APP_API_URL;
 
 const AdminOrders = () => {
   const { user } = useContext(AuthContext);
@@ -7,30 +9,65 @@ const AdminOrders = () => {
 
   useEffect(() => {
     const fetchOrders = async () => {
-      const res = await fetch('/api/orders', {
-        headers: { Authorization: `Bearer ${user.token}` }
-      });
-      const data = await res.json();
-      setOrders(Array.isArray(data) ? data : []);
+      try {
+        const res = await fetch(`${API}/api/orders`, {
+          headers: {
+            Authorization: `Bearer ${user.token}`,
+          },
+        });
+
+        const data = await res.json();
+
+        setOrders(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error(error);
+        alert("Unable to connect to the server.");
+      }
     };
+
     fetchOrders();
   }, [user]);
 
   const updateStatus = async (id, status) => {
-    const res = await fetch(`/api/orders/${id}/status`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
-      body: JSON.stringify({ status })
-    });
-    if (res.ok) {
-      setOrders(orders.map(order => order._id === id ? { ...order, status } : order));
+    try {
+      const res = await fetch(`${API}/api/orders/${id}/status`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${user.token}`,
+        },
+        body: JSON.stringify({ status }),
+      });
+
+      if (res.ok) {
+        setOrders(
+          orders.map((order) =>
+            order._id === id
+              ? { ...order, status }
+              : order
+          )
+        );
+      } else {
+        alert("Failed to update order status.");
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Unable to connect to the server.");
     }
   };
 
   return (
     <div style={containerStyle}>
-      <h2 style={{ color: '#f97316', marginBottom: '20px' }}>Manage Orders</h2>
-      <div style={{ overflowX: 'auto' }}>
+      <h2
+        style={{
+          color: "#f97316",
+          marginBottom: "20px",
+        }}
+      >
+        Manage Orders
+      </h2>
+
+      <div style={{ overflowX: "auto" }}>
         <table style={tableStyle}>
           <thead>
             <tr style={rowStyle}>
@@ -41,22 +78,61 @@ const AdminOrders = () => {
               <th style={thStyle}>STATUS</th>
             </tr>
           </thead>
+
           <tbody>
-            {orders.map(order => (
-              <tr key={order._id} style={rowStyle}>
-                <td style={tdStyle}>{order._id.substring(0, 8)}...</td>
-                <td style={tdStyle}>{order.userId?.name || 'Deleted User'}</td>
-                <td style={tdStyle}>₹{order.totalAmount.toFixed(2)}</td>
-                <td style={tdStyle}>{new Date(order.createdAt).toLocaleDateString()}</td>
+            {orders.map((order) => (
+              <tr
+                key={order._id}
+                style={rowStyle}
+              >
                 <td style={tdStyle}>
-                  <select 
-                    value={order.status} 
-                    onChange={(e) => updateStatus(order._id, e.target.value)}
-                    style={{ background: '#09090b', color: '#fff', padding: '6px', border: '1px solid #27272a', borderRadius: '4px', outline: 'none' }}
+                  {order._id.substring(0, 8)}...
+                </td>
+
+                <td style={tdStyle}>
+                  {order.userId?.username ||
+                    "Deleted User"}
+                </td>
+
+                <td style={tdStyle}>
+                  ₹{order.totalAmount.toFixed(2)}
+                </td>
+
+                <td style={tdStyle}>
+                  {new Date(
+                    order.createdAt
+                  ).toLocaleDateString()}
+                </td>
+
+                <td style={tdStyle}>
+                  <select
+                    value={order.status}
+                    onChange={(e) =>
+                      updateStatus(
+                        order._id,
+                        e.target.value
+                      )
+                    }
+                    style={{
+                      background: "#09090b",
+                      color: "#fff",
+                      padding: "6px",
+                      border: "1px solid #27272a",
+                      borderRadius: "4px",
+                      outline: "none",
+                    }}
                   >
-                    <option value="Pending">Pending</option>
-                    <option value="Shipped">Shipped</option>
-                    <option value="Delivered">Delivered</option>
+                    <option value="Pending">
+                      Pending
+                    </option>
+
+                    <option value="Shipped">
+                      Shipped
+                    </option>
+
+                    <option value="Delivered">
+                      Delivered
+                    </option>
                   </select>
                 </td>
               </tr>
@@ -68,10 +144,35 @@ const AdminOrders = () => {
   );
 };
 
-const containerStyle = { maxWidth: '1200px', margin: '40px auto', padding: '30px', background: '#18181b', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)', color: '#fafafa' };
-const tableStyle = { width: '100%', borderCollapse: 'collapse' };
-const rowStyle = { borderBottom: '1px solid rgba(255,255,255,0.1)' };
-const thStyle = { padding: '15px', textAlign: 'left', color: '#a1a1aa', fontSize: '0.9rem' };
-const tdStyle = { padding: '15px', textAlign: 'left' };
+const containerStyle = {
+  maxWidth: "1200px",
+  margin: "40px auto",
+  padding: "30px",
+  background: "#18181b",
+  borderRadius: "12px",
+  border: "1px solid rgba(255,255,255,0.05)",
+  color: "#fafafa",
+};
+
+const tableStyle = {
+  width: "100%",
+  borderCollapse: "collapse",
+};
+
+const rowStyle = {
+  borderBottom: "1px solid rgba(255,255,255,0.1)",
+};
+
+const thStyle = {
+  padding: "15px",
+  textAlign: "left",
+  color: "#a1a1aa",
+  fontSize: "0.9rem",
+};
+
+const tdStyle = {
+  padding: "15px",
+  textAlign: "left",
+};
 
 export default AdminOrders;

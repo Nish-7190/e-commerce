@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import ProductCard from '../components/ProductCard';
+import React, { useEffect, useState } from "react";
+import ProductCard from "../components/ProductCard";
+
+const API = process.env.REACT_APP_API_URL;
 
 const Home = () => {
   const [products, setProducts] = useState([]);
@@ -8,15 +10,19 @@ const Home = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch('/api/products');
+        const res = await fetch(`${API}/api/products`);
+
         const data = await res.json();
+
         setProducts(data.slice(0, 4)); // Featured products
       } catch (error) {
         console.error(error);
+        alert("Unable to connect to the server.");
       } finally {
         setLoading(false);
       }
     };
+
     fetchProducts();
   }, []);
 
@@ -26,7 +32,9 @@ const Home = () => {
         <h1>Welcome to ShopNest</h1>
         <p>Discover the best products at unbeatable prices.</p>
       </div>
+
       <h2>Featured Products</h2>
+
       {loading ? (
         <div>Loading...</div>
       ) : (

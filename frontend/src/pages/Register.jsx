@@ -2,54 +2,47 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/auth.css";
 
-const Register = () => {
+const API = process.env.REACT_APP_API_URL;
 
+const Register = () => {
   const navigate = useNavigate();
 
-  const [username,setUsername]=useState("");
-  const [password,setPassword]=useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
-  const submitHandler = async(e)=>{
-
+  const submitHandler = async (e) => {
     e.preventDefault();
 
-    const res = await fetch("/api/auth/register",{
+    try {
+      const res = await fetch(`${API}/api/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username,
+          password,
+        }),
+      });
 
-      method:"POST",
+      const data = await res.json();
 
-      headers:{
-        "Content-Type":"application/json",
-      },
+      if (!res.ok) {
+        return alert(data.message);
+      }
 
-      body:JSON.stringify({
+      alert("Registration Successful!");
 
-        username,
-        password
-
-      })
-
-    });
-
-    const data = await res.json();
-
-    if(!res.ok){
-
-      return alert(data.message);
-
+      navigate("/login");
+    } catch (error) {
+      console.error(error);
+      alert("Unable to connect to the server.");
     }
-
-    alert("Registration Successful!");
-
-    navigate("/login");
-
   };
 
   return (
-
     <div className="auth-page">
-
       <div className="auth-card">
-
         <h1>ShopNest</h1>
 
         <h2>Create Account</h2>
@@ -57,12 +50,11 @@ const Register = () => {
         <p>Join ShopNest and start shopping.</p>
 
         <form onSubmit={submitHandler}>
-
           <input
             type="text"
             placeholder="Username"
             value={username}
-            onChange={(e)=>setUsername(e.target.value)}
+            onChange={(e) => setUsername(e.target.value)}
             required
           />
 
@@ -70,36 +62,24 @@ const Register = () => {
             type="password"
             placeholder="Password"
             value={password}
-            onChange={(e)=>setPassword(e.target.value)}
+            onChange={(e) => setPassword(e.target.value)}
             required
           />
 
           <button type="submit">
-
             Register
-
           </button>
-
         </form>
 
         <div className="switch-auth">
-
-          Already have an account?
-
+          Already have an account?{" "}
           <Link to="/login">
-
             Login
-
           </Link>
-
         </div>
-
       </div>
-
     </div>
-
   );
-
 };
 
 export default Register;
