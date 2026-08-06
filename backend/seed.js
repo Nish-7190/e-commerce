@@ -18,11 +18,10 @@ const importData = async () => {
     const hashedPassword = await bcrypt.hash('password123', salt);
     
     const adminUser = await User.create({
-      name: 'Admin User',
-      email: 'admin@shopnest.com',
-      password: hashedPassword,
-      role: 'admin'
-    });
+    username: "admin",
+    password: hashedPassword,
+    role: "admin",
+});
 
     const products = [
       {
