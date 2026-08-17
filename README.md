@@ -80,11 +80,6 @@ Run the project:
 npm run dev
 ```
 
-## 👨‍💼 Admin Login
-
-**Email:** `admin@shopnest.com`
-
-**Password:** `password123`
 
 ## 🚀 Deployment
 
